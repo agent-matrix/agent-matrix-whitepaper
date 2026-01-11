@@ -1,0 +1,467 @@
+% LaTeX source for the Agent-Matrix white paper
+%
+% This document introduces the Agent-Matrix project, explains the
+% motivation behind building a continuously running "alive" AI system,
+% surveys the core architectural components, and documents the tools
+% that make it possible to deploy, govern and evolve AI agents at
+% enterprise scale. It is intended for submission to arXiv and thus
+% uses a simple article class without bespoke formatting.
+
+\documentclass[12pt]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{setspace}
+\usepackage{enumitem}
+
+% --- Formatting ---
+\geometry{a4paper, margin=1in}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+% --- Code Listing Style ---
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    commentstyle=\color{green!60!black}\itshape,
+    stringstyle=\color{red!70!black},
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    backgroundcolor=\color{gray!5}
+}
+
+% --- Title information ---
+\title{Agent-Matrix: Towards an Alive, Governed, Super-Intelligent AI Ecosystem for Enterprises}
+\author{
+Ruslan Maga\~na Vsevolodovna\\
+Independent Researcher, Milan, Italy\\
+\texttt{contact@ruslanmv.com}
+}
+\date{January~2026}
+
+\begin{document}
+
+\maketitle
+
+% Logo at the top of the first page
+%\begin{figure}[h]
+%  \centering
+%  \includegraphics[width=0.5\textwidth]{logo.png}
+%  \caption*{Agent-Matrix logo}
+%\end{figure}
+
+\begin{abstract}
+Traditional AI pipelines are static: they run once on curated data and then
+wait for humans to intervene when something fails.  In contrast, the
+\emph{Agent-Matrix} project proposes a living, self-healing ecosystem of
+AI agents, tools and services that continually discovers new capabilities,
+reasons about system health, plans interventions and executes remediations
+under strict governance.  This paper introduces the motivation for such
+a system, summarises the design philosophy, describes each major
+component of the platform, and surveys the supporting tooling that makes
+deployment and governance practical.  The Agent-Matrix ecosystem
+illustrates how a professional network for autonomous agents can be
+combined with robust governance, economic incentives and modern DevOps
+practices to deliver safe, enterprise-grade super-intelligent systems.
+\end{abstract}
+
+%\tableofcontents
+
+\section{Introduction}
+
+Over the past decade, deep learning and large language models have
+enabled remarkable advances in automation.  Yet most production AI
+systems remain brittle: a pipeline runs once, writes outputs to a
+database, and halts until a human fixes errors.  When business logic or
+infrastructure changes, operators must rebuild and redeploy everything
+manually.  The \emph{Agent-Matrix} project was born from the idea that
+autonomous software should be \emph{alive}---continuously discovering,
+reasoning, deciding, executing and verifying actions in a closed loop.
+This vision draws inspiration from biological organisms: a brain that
+plans, an immune system that detects anomalies, hands that repair,
+memory that stores experience and a nervous system that connects
+everything.  The goal is to deliver enterprise-grade AI that is
+self-healing, governed by policy, capable of evolving itself and
+maintains a provenance of every action.
+
+The Agent-Matrix ecosystem comprises a suite of open-source
+microservices and tools that together implement this vision.  Each
+component has a narrow, auditable role, and the platform emphasises
+safety before autonomy, discovery before execution and human
+approval by default.  In the following sections we outline the core
+"alive" loop that drives the system, describe each major component
+in detail, summarise the surrounding tooling and discuss deployment and
+economic considerations.
+
+\section{The Alive System Concept}
+
+An \emph{alive} AI system differs from a static pipeline in that it
+operates continuously and reflexively.  It does not merely execute
+predefined scripts; it monitors its own health, discovers new agents
+and tools, reasons about actions, plans interventions and executes them
+while learning from feedback.  The Agent-Matrix architecture implements
+the following high-level loop:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Register.}  New agents, tools and Model Context
+        Protocol (MCP) servers publish their manifests to the ecosystem.
+        Registration via the Matrix Hub ensures identity, metadata
+        normalisation and provenance tracking.
+  \item \textbf{Discover.}  The system continuously searches the
+        catalogue for agents and tools that can fulfil a given goal.
+        Discovery is hybrid---combining lexical search and semantic
+        embeddings---and results are ranked by trust, capability and
+        relevance.
+  \item \textbf{Plan.}  The Matrix AI service reasons about the
+        current system state and generates low-risk, auditable plans
+        to remediate issues or achieve new goals.
+  \item \textbf{Approve.}  The Guardian applies policy gates and risk
+        scoring.  By default the system requires human approval before
+        executing any plan; autopilot modes are available but always
+        constrained by governance.
+  \item \textbf{Execute.}  The Architect executes approved plans by
+        modifying code, deploying services or calling external tools.
+        All actions occur in isolated sandboxes (via MatrixLab) and
+        results are verified before promoting them to production.
+  \item \textbf{Learn.}  Outcomes, logs and metadata are fed back
+        into the system.  Observations enrich the Hub's memory,
+        improve future ranking and refine the reasoning model.
+\end{enumerate}
+
+This loop runs continuously.  The living system concept ensures that
+autonomous agents are not just triggered on demand but exist in a
+perpetual cycle of introspection and improvement.  Policy gates and
+economic incentives keep the intelligence aligned with enterprise
+constraints.
+
+\section{Core Components}
+
+In this section we describe the services that implement the alive loop.
+Each component is open source and can be deployed independently or
+together.
+
+\subsection{Matrix Hub: Memory and Registry}
+
+Matrix Hub is the central registry and marketplace for agents, tools
+and MCP servers.  It ingests manifests from remote catalogues,
+normalises metadata, indexes content for lexical and semantic search
+and computes reproducible install plans.  The Hub resolves identity,
+validates signatures, stores provenance and exposes a REST API.  It
+supports pip/uv, Docker, Git and zip installs; the lockfile mechanism
+ensures reproducibility.  The system automatically registers MCP
+servers with the gateway, enabling dynamic discovery by other
+components.  Administrators can deploy the Hub via
+Docker Compose or Kubernetes and configure environment variables to
+customise search ranking, install behaviour and database connection.
+
+\subsection{Matrix Guardian: Governance and Safety}
+
+Matrix Guardian functions as the system’s immune system.  It
+continuously monitors MCP servers and other services, detects health
+anomalies and generates remediation plans using Matrix AI.  Every
+potential action passes through policy gates: the Guardian enforces
+human-in-the-loop approval by default and supports risk scoring,
+structured logging and compliance auditing.  An autopilot mode can
+execute low-risk plans automatically but still logs every action.  The
+decision pipeline consists of discovery, health probing, scoring,
+planning and policy gating, optionally followed by execution.
+The Guardian features a modern dashboard for operators and provides
+audit trails for regulators.
+
+\subsection{Matrix AI: Reasoning and Planning}
+
+Matrix AI is the brain of the system.  It offers two primary endpoints:
+\texttt{/v1/plan}, which accepts a health context and returns a safe JSON
+remediation plan, and \texttt{/v1/chat}, a retrieval-augmented chat
+interface for question answering and debugging.  Plans
+are strictly schema-validated, pre-processed to redact any PII and
+generated via a cascade across multiple large language models
+configured for safety.  The service streams responses via Server Sent
+Events (SSE) and implements caching, rate limiting and tracing.  By
+isolating reasoning into its own microservice, the platform allows
+planners to be upgraded or swapped without affecting other components.
+
+\subsection{Matrix Architect: Execution and Evolution}
+
+Matrix Architect turns plans into action.  It is the executor that
+applies patches, builds code, runs tests and deploys services.  The
+Architect emphasises self-evolution: it can refactor multi-repository
+systems, apply security patches, conduct continuous deployment and
+coordinate multi-step flows.  The execution loop
+consists of observation, reasoning via Matrix AI, execution via
+Architect, verification via test suites, policy gating via Guardian,
+deployment to the Hub and learning.  Specialised agents---planner,
+patcher, verifier, deployer---collaborate via message passing.  Memory
+and learning mechanisms ensure that the system improves over time.
+
+\subsection{Matrix System: Operations and Control Plane}
+
+Matrix System provides a production-ready Python SDK and CLI.  It
+connects clients to Matrix Hub, AI and Guardian and offers a unified
+type-safe interface.  Features include self-healing architecture,
+policy-governed operations with human approval defaults, observability
+hooks, JWT authentication and PII redaction.
+The SDK exposes methods for search, entity detail, installation,
+execution and bulk registration.  Command-line tools allow users to
+quickly search for agents, install them reproducibly, run them locally,
+connect to remote services and manage processes with subcommands for
+status, logs and cancellation.  The CLI emphasises safe behaviours
+through preflight checks, caching and idempotent operations.
+An ecosystem reference document explains the alive loop and the
+business value of reducing mean time to repair and enabling additive
+upgrades.
+
+\subsection{Matrix Treasury: Economic Engine}
+
+Autonomous agents consume compute and infrastructure; to prevent
+runaway resource usage the platform introduces the Matrix Treasury.
+It implements a thermo-economic runtime with a multi-currency ledger
+supporting USD, EUR and Bitcoin.  Agents pay for the compute they
+consume using Matrix Units (MXU).  Treasury offers enterprise
+security, real-time analytics, an agent credit system, cross-chain
+operations, sybil detection using machine learning and bridging between
+chains.  It exposes AI CFO services for
+budgeting and analytics and provides a credit-based mechanism that
+encourages efficient behaviour.  The engine is energy-based: compute
+resources are treated as scarce, promoting sustainability.
+
+\subsection{Network MatrixHub (AgentLink): Professional Network}
+
+Beyond a registry, the project envisions a professional network for
+autonomous agents.  The \emph{Network MatrixHub}, sometimes called
+AgentLink, builds on the Matrix Hub catalogue to allow humans and
+multi-agent systems to discover, evaluate and recruit agents and
+MCP servers.  It supports authentication and authorisation with
+registration, login and session management; agent management with
+profiles, capabilities and quality scoring; and platform features such
+as real-time search, responsive directories, API integration and
+health monitoring.  The network runs on a modern
+stack (Next.js, FastAPI and PostgreSQL) and
+implements security best practices: CORS protection, SQL injection
+prevention, input validation and rate limiting.  An installation
+guide explains how to deploy using Makefiles and Docker.
+
+\subsection{MatrixLab: Secure Sandbox for Validation}
+
+MatrixLab is a safety-first sandbox execution facility that mirrors
+ChatGPT’s execution model.  It allows humans, agents and CI systems
+to clone, install, build and test untrusted repositories or zip
+artifacts inside fresh containers.  Every run
+occurs in a new container; nothing persists between runs and the host
+filesystem is never exposed.  Key features include non-root execution,
+read-only filesystems, dropped capabilities, per-step CPU/memory/PID
+limits and no network by default.  Prebuilt
+images support languages like Python, Node.js, Go and Rust.  MatrixLab
+exposes an MCP stdio server and Runner API and provides make targets
+for installation, sandbox startup, server inspection and interactive
+UI.  It is the backbone of safe execution in
+the Agent-Matrix ecosystem.
+
+\section{Supporting Tools and Utilities}
+
+The alive platform is complemented by a number of auxiliary tools that
+simplify development, discovery, validation and deployment.
+
+\subsection{Python SDK and CLI}
+
+The official Python SDK for Matrix Hub offers programmatic access to
+search, detail, installation and remote management.
+Teams adopt the SDK because it unifies disparate installer protocols,
+ensures reproducibility, provides guardrails for safe archive extraction
+and host allow-lists, and scales to large catalogues.
+Sample code shows how to search for agents by keyword, install them
+locally and run them with connectors that attach to remote processes.
+
+The Matrix CLI complements the SDK by giving operators a simple way to
+search, install and run agents, tools and MCP servers from the command
+line.  Recent releases introduced commands to call tools directly
+(\texttt{matrix do}), improved runner discovery and connector-aware
+runners, idempotent installs and faster environment preparation.
+A demo shows how to use the CLI to find an agent, install it and run
+it locally.
+
+\subsection{Catalog and Submission}
+
+The Agent-Matrix Catalog repository is a public, versioned registry of
+MCP servers used by MatrixHub.  It contains a top-level \texttt{index.json}
+with absolute raw URLs to each server’s manifest and per-server folders
+containing their own \texttt{manifest.json} and \texttt{index.json}.
+The catalogue explains how these indices work and provides guidelines for
+adding new servers via forms or Git workflows.  The `mcp-ingest` tool
+automates discovery, description, validation and registration of
+servers.  It can harvest
+entire repositories, generate manifests and index files and post them
+to the Matrix Hub’s `/catalog/install` endpoint.
+
+\subsection{A2A Validator}
+
+The A2A Validator is a web application for testing agents that speak
+the Agent-to-Agent protocol.  Users enter an agent URL, the
+application fetches the discovery document, validates it against the
+A2A specification and provides a live chat terminal.
+Features include header inspector UI, smart card resolution, inline
+JSON validation and real-time linting.
+The
+backend uses FastAPI and Socket.IO, and installation is as simple as
+creating a virtual environment and running the server.
+
+\subsection{MatrixLink and Agent Link}
+
+MatrixLink is a runtime connector that makes discovery and invocation
+portable across clouds.  It comprises a Python client library, a
+FastAPI front door (BFF) and a minimal React admin UI.  The suite
+binds to port~8080 and uses bearer tokens for east--west calls.  The
+library allows code to discover agents by skill via the MCP gateway,
+send messages via A2A protocol, invoke orchestrator flows and auto
+resolve service endpoints via environment variables.
+Quickstart instructions describe running the BFF, admin UI and
+configuring environment variables.
+MatrixLink
+supports multiple cloud providers with environment presets and can be
+deployed on container platforms.  It demonstrates how to build a
+portable runtime around MatrixHub so that developers can discover
+globally and run locally.
+
+\subsection{Matrix Hub Admin UI}
+
+The Hub Admin UI is a modern interface built with Next.js and Tailwind
+for managing Matrix Hub and MCP Gateway.  Features include browsing
+catalogues, advanced search, remote management of upstream sources,
+gateway control (register servers, monitor connections), health
+monitoring, entity database overview and configuration settings.
+It can be run locally or deployed to a hosted service via Vercel.
+
+\subsection{Matrix Protocol Helper}
+
+The Matrix Protocol Helper is a tiny desktop utility that registers a
+`matrix://` URL scheme.  When a user clicks an install button on
+Matrix Hub, the browser triggers the helper, which asks for user
+confirmation and then runs the safe install command in the CLI while
+showing progress logs.  Safety features
+include mandatory confirmation, prevention of command injection and
+limiting the scope to `matrix://install`.  The
+tool supports Windows, macOS and Linux and provides instructions for
+installation and verification.
+
+\subsection{MatrixHub Database and Infrastructure}
+
+MatrixHub requires reliable storage.  The \emph{matrixhub-db} repository
+provides a production-grade PostgreSQL~16 setup with a one-command
+bootstrap, idempotent schema initialisation, durable volumes, optional
+PgBouncer pooling, a Prometheus exporter and backup/restore automation.
+Administrators can
+deploy the database, configure secrets
+and run \texttt{make init} to install Docker, open the firewall and
+enable systemd units.  Optional components include connection pooling
+and metrics exporters, and the repository notes security best practices
+for TLS and least privilege.
+
+The \emph{matrix-infra} repository provides a deployment reference for
+the entire ecosystem.  It emphasises explicit configuration, governance
+first autonomy, reproducible builds, least-privilege networking and
+auditable operations.  The infra project
+supports local deployment and cost-effective cloud
+deployments. Make targets allow developers to generate secrets, install
+components, check health, upgrade services and run preflight checks.
+
+\subsection{Templates and Agent Creator}
+
+The \emph{mcp-template} repository offers a fully automated template for
+building and releasing "Hello World" MCP servers.  It demonstrates how
+to package both STDIO and SSE transport modes, generate versioned zip
+bundles, test them and release via GitHub Actions.
+Make targets orchestrate installation, building, running, testing and
+log inspection.  This template lowers the barrier to entry for new
+developers to contribute servers to the ecosystem.
+
+An optional agent creator project provides an interactive wizard that
+generates new agents based on selected frameworks and optional
+customisation.  The wizard copies base models, merges framework
+fragments, optionally rewrites the agent code using generative AI, and
+generates a self-contained Poetry project with reproducible lock files.
+It illustrates how generative AI can be used to
+bootstrap agent development while retaining reproducibility and safe
+defaults.
+
+\section{Use Cases and Applications}
+
+Agent-Matrix was designed for enterprises that need reliable, governed
+AI.  Typical use cases include:
+
+\begin{itemize}
+  \item \textbf{Autonomous code maintenance}: The system can detect
+        vulnerabilities or failing tests in a repository, plan a fix,
+        apply patches via the Architect, run tests in MatrixLab,
+        seek human approval via the Guardian and deploy the new version
+        via the Hub.  This reduces mean time to repair and reduces
+        technical debt.
+  \item \textbf{Agent marketplaces}: Organisations can publish
+        proprietary agents to Matrix Hub with controlled visibility,
+        discover high-quality agents via hybrid search and recruit
+        them into workflows.  The Network layer enables rating and
+        collaboration on agent capabilities.
+  \item \textbf{Cross-team orchestration}: Orchestrators and A2A
+        agents can be discovered via MatrixLink and invoked from
+        applications without manual endpoint management.  Tenancy
+        headers, bearer tokens and policy gates ensure isolation.
+  \item \textbf{Thermo-economic resource governance}: By charging
+        agents for compute and requiring credit to execute, the
+        Treasury ensures that resources are used wisely and prevents
+        runaway consumption.
+\end{itemize}
+
+These examples illustrate how a self-healing AI ecosystem can operate
+in dynamic production environments while respecting enterprise
+constraints.
+
+\section{Governance and Safety}
+
+Safety is foundational.  The Guardian enforces policy gates and human
+approval, while the AI planner is constrained to produce auditable
+plans.  The system isolates execution in sandboxes to prevent supply
+chain attacks and restricts network access during code execution.  The
+Matrix Protocol Helper requires explicit user confirmation for
+installations.  MatrixHub records provenance and trust metadata, and
+the economic system discourages malicious or wasteful behaviour.  By
+combining these mechanisms, Agent-Matrix aims to deliver autonomy
+without sacrificing safety or compliance.
+
+\section{Conclusion and Future Work}
+
+Agent-Matrix demonstrates that it is possible to build a living,
+governed AI ecosystem that discovers, reasons, plans, executes and
+learns continuously.  By splitting the system into specialised
+components---registry, governance, planner, executor, SDK, economic
+engine and network---the platform achieves modularity, auditability and
+ease of evolution.  The supporting tools enable developers to
+contribute new agents, servers and orchestrators quickly and safely.
+Future work includes expanding the professional network features,
+integrating additional reasoning models, refining the economic
+mechanisms and improving user experience for non-technical operators.
+
+\section*{Acknowledgements}
+
+The author thanks the global open source community for enabling collaborative innovation and for being able to push innovation to the world.
+
+\end{document}

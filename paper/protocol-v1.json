@@ -1,0 +1,33 @@
+{
+  "version": "paired-v1",
+  "purpose": "method-check",
+  "calibration": [
+    "calibrate-greeting"
+  ],
+  "held_out": [
+    "case-01",
+    "case-02",
+    "case-03",
+    "case-04",
+    "case-05"
+  ],
+  "seeds": [
+    1771
+  ],
+  "system_revision": "02880eb2e4d20caffa37be8c1275608104854a6e",
+  "link_revision": "f719c275ac085d1e0a31df529b0e49b4b84d0c14",
+  "replay_revision": "b6e2353691dbea281057a95e555211565ffd1ed1",
+  "model_pin": "offline-rule-v1",
+  "tool_permissions": [
+    "read-fixture"
+  ],
+  "agents": [
+    1,
+    2
+  ],
+  "token_budget": 128,
+  "tool_budget": 2,
+  "deadline_ms": 500,
+  "cost_limit": 4,
+  "max_cost_overhead_percent": 10
+}

@@ -83,7 +83,8 @@ component of the platform, and surveys the supporting tooling that makes
 deployment and governance practical.  The Agent-Matrix ecosystem
 illustrates how a professional network for autonomous agents can be
 combined with robust governance, economic incentives and modern DevOps
-practices to deliver safe, enterprise-grade super-intelligent systems.
+practices. Whether coordination improves task performance at a fixed
+budget remains an empirical question.
 \end{abstract}
 
 %\tableofcontents
@@ -120,7 +121,7 @@ An \emph{alive} AI system differs from a static pipeline in that it
 operates continuously and reflexively.  It does not merely execute
 predefined scripts; it monitors its own health, discovers new agents
 and tools, reasons about actions, plans interventions and executes them
-while learning from feedback.  The Agent-Matrix architecture implements
+while learning from feedback.  The Agent-Matrix architecture proposes
 the following high-level loop:
 
 \begin{enumerate}[label=\arabic*.]
@@ -149,11 +150,9 @@ the following high-level loop:
         improve future ranking and refine the reasoning model.
 \end{enumerate}
 
-This loop runs continuously.  The living system concept ensures that
-autonomous agents are not just triggered on demand but exist in a
-perpetual cycle of introspection and improvement.  Policy gates and
-economic incentives keep the intelligence aligned with enterprise
-constraints.
+The design calls for repeated cycles. Each cycle needs an explicit
+budget, a stopping rule and independently checked evidence. The proposal
+does not establish sustained operation in an enterprise environment.
 
 \section{Core Components}
 
@@ -447,15 +446,39 @@ the economic system discourages malicious or wasteful behaviour.  By
 combining these mechanisms, Agent-Matrix aims to deliver autonomy
 without sacrificing safety or compliance.
 
+\section{How to test coordination}
+
+The proposed comparison assigns each held-out input and seed to one agent
+and to a team of two. Both receive the same input, model revision, tool
+permissions, deadline and aggregate budget. The team must share its
+allowance. Count all attempts, including abandoned work. A timeout counts
+as a failure. Missing measurements leave the assigned denominator unchanged
+and prevent a gain estimate. Calibration cases and illustrations contribute
+no observations to the effect estimate.
+
+For each case, average team success minus single-agent success over the
+registered seeds. For independent case scores in $[-1,1]$, the two-sided
+95\% Hoeffding interval for the mean has radius
+$\sqrt{2\log(40)/n}$, where $n$ counts cases. Clip the endpoints to
+$[-1,1]$. Report the cumulative token, tool, latency and cost differences
+alongside failure counts. A policy violation or an exceeded budget stops
+the experiment. A larger trial requires complete paired data, a positive
+lower bound and at most 10\% additional aggregate cost.
+
+\begin{center}
+\input{method-check.tex}
+\end{center}
+
+The table checks the scoring pipeline using one synthetic repair and one
+unchanged control. It contains no observations of agent performance.
+The five registered slots exercise the method only. A confirmatory study
+requires an independently frozen set of unseen tasks.
+
 \section{Conclusion and Future Work}
 
-Agent-Matrix demonstrates that it is possible to build a living,
-governed AI ecosystem that discovers, reasons, plans, executes and
-learns continuously.  By splitting the system into specialised
-components---registry, governance, planner, executor, SDK, economic
-engine and network---the platform achieves modularity, auditability and
-ease of evolution.  The supporting tools enable developers to
-contribute new agents, servers and orchestrators quickly and safely.
+Agent-Matrix proposes a governed loop for discovery, planning, execution
+and verification. Establishing whether specialised agents improve outcomes
+requires independent comparisons at a fixed budget.
 Future work includes expanding the professional network features,
 integrating additional reasoning models, refining the economic
 mechanisms and improving user experience for non-technical operators.
